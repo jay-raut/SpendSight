@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CSV Upload</title>
+</head>
+<body>
+  <h2>Upload Bank Statement (CSV)</h2>
+  <form id="uploadForm">
+    <input type="file" id="fileInput" accept=".csv" required />
+    <button type="submit">Upload</button>
+  </form>
+  <div id="result"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    // Check if user is authenticated
+    // create session token before this is handled
+    const token = sessionStorage.getItem('token');
+    if (!token) {
+      alert("Please login first");
+      window.location.href = "login.html";
+    }
+
+    const form = document.getElementById("uploadForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("fileInput");
+      if (!fileInput.files.length) return alert("Please select a CSV file!");
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      try {
+        const res = await axios.post("http://localhost:8000/upload/csv", formData, {
+          headers: { 
+            "Content-Type": "multipart/form-data",
+            "Authorization": "Bearer " + token // pass the token
+          },
+        });
+        result.innerText = "✅ " + res.data.message;
+      } catch (err) {
+        console.error(err);
+        result.innerText = "❌ Upload failed";
+      }
+    });
+  </script>
+</body>
+</html>
