@@ -202,13 +202,17 @@ const run = async () => {
 
         await client.query("COMMIT");
 
-        await consumer.commitOffsets([
-          {
-            topic,
-            partition,
-            offset: (Number(message.offset) + 1).toString(),
-          },
-        ]);
+        try {
+          await consumer.commitOffsets([
+            {
+              topic,
+              partition,
+              offset: (Number(message.offset) + 1).toString(),
+            },
+          ]);
+        } catch (err) {
+          console.error("Could not commit offsets:", err);
+        }
 
         console.log("Queued COMPLETED event:", job.upload_id);
       } catch (err) {
